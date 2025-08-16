@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SwiftDrop — Your Online Store</title>
+  <meta name="description" content="A fast, mobile‑friendly dropshipping storefront with cart and WhatsApp checkout." />
+  <meta name="theme-color" content="#0ea5e9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          boxShadow: {
+            'soft': '0 10px 25px -10px rgba(0,0,0,0.15)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <!-- Top Bar -->
+  <header class="bg-sky-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between text-sm">
+      <p class="font-medium">Free shipping on orders over ₹2,499</p>
+      <nav class="hidden sm:flex gap-6 opacity-90">
+        <a href="#catalog" class="hover:opacity-100">Shop</a>
+        <a href="#faq" class="hover:opacity-100">FAQ</a>
+        <button id="openPolicies" class="hover:opacity-100">Policies</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <div class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-600 text-white font-bold shadow-soft">SD</span>
+        <span class="font-semibold text-lg">SwiftDrop</span>
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3 w-1/2 max-w-md">
+        <div class="relative flex-1 hidden md:block">
+          <input id="search" type="search" placeholder="Search products…" class="w-full rounded-xl border border-slate-300 pl-10 pr-3 h-10 focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+          <svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-3.5-3.5"/></svg>
+        </div>
+        <button id="cartOpen" class="relative inline-flex items-center gap-2 rounded-xl border border-slate-300 h-10 px-3 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H3"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cartCount" class="absolute -top-2 -right-2 text-xs bg-sky-600 text-white rounded-full h-5 w-5 flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-br from-sky-50 to-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid lg:grid-cols-2 gap-8 items-center">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-bold leading-tight">Launch your dropshipping store in minutes</h1>
+        <p class="mt-3 text-slate-600">Curated products, zero inventory. Checkout happens via WhatsApp (COD / UPI) so you can start selling immediately.</p>
+        <div class="mt-6 flex gap-3">
+          <a href="#catalog" class="inline-flex items-center justify-center rounded-xl bg-sky-600 text-white h-11 px-6 font-semibold shadow-soft hover:opacity-95">Shop now</a>
+          <button id="openHow" class="inline-flex items-center justify-center rounded-xl border border-slate-300 h-11 px-6 font-semibold hover:bg-slate-100">How it works</button>
+        </div>
+      </div>
+      <div class="aspect-[16/10] sm:aspect-[16/9] lg:aspect-[5/4] overflow-hidden rounded-3xl shadow-soft border border-slate-200">
+        <img src="https://images.unsplash.com/photo-1520975922323-7fe3e733c1a5?q=80&w=1600&auto=format&fit=crop" alt="Lifestyle products" class="w-full h-full object-cover"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <h2 class="text-2xl font-semibold">Featured Products</h2>
+      <div class="flex flex-wrap items-center gap-3">
+        <select id="sort" class="h-10 rounded-xl border border-slate-300 px-3">
+          <option value="popular">Sort: Popular</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="new">Newest</option>
+        </select>
+        <div class="relative md:hidden w-full sm:w-64">
+          <input id="searchMobile" type="search" placeholder="Search products…" class="w-full rounded-xl border border-slate-300 pl-10 pr-3 h-10 focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+          <svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-3.5-3.5"/></svg>
+        </div>
+        <button id="filterAll" class="h-10 px-4 rounded-xl border border-slate-300">All</button>
+        <button id="filterHome" class="h-10 px-4 rounded-xl border border-slate-300">Home</button>
+        <button id="filterTech" class="h-10 px-4 rounded-xl border border-slate-300">Tech</button>
+        <button id="filterFitness" class="h-10 px-4 rounded-xl border border-slate-300">Fitness</button>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div id="grid" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+  </section>
+
+  <!-- How It Works Modal -->
+  <div id="howModal" class="fixed inset-0 hidden items-center justify-center z-50">
+    <div class="absolute inset-0 bg-black/40" data-close="howModal"></div>
+    <div class="relative bg-white rounded-2xl max-w-2xl w-[92vw] p-6 shadow-soft">
+      <h3 class="text-xl font-semibold">How checkout works</h3>
+      <ol class="mt-3 space-y-2 text-slate-700 list-decimal list-inside">
+        <li>Add items to cart and click Checkout.</li>
+        <li>Enter your name, address, and phone.</li>
+        <li>You'll be redirected to WhatsApp with your order summary pre‑filled.</li>
+        <li>Confirm payment method (UPI / COD) with the seller in chat.</li>
+      </ol>
+      <div class="mt-5 flex justify-end">
+        <button class="rounded-xl bg-sky-600 text-white h-10 px-4" data-close="howModal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policies Modal -->
+  <div id="policiesModal" class="fixed inset-0 hidden items-center justify-center z-50">
+    <div class="absolute inset-0 bg-black/40" data-close="policiesModal"></div>
+    <div class="relative bg-white rounded-2xl max-w-3xl w-[92vw] p-6 shadow-soft space-y-4">
+      <h3 class="text-xl font-semibold">Store Policies</h3>
+      <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700">
+        <div>
+          <h4 class="font-semibold">Shipping</h4>
+          <p>Orders are dispatched within 24–48 hours. Free shipping over ₹2,499; otherwise ₹99.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold">Returns</h4>
+          <p>7‑day easy returns for unused items in original packaging. Contact us on WhatsApp with your order ID.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold">Payments</h4>
+          <p>UPI / COD available. Online payments coming soon.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold">Support</h4>
+          <p>Mon–Sat 9:30–18:30 IST. WhatsApp us anytime.</p>
+        </div>
+      </div>
+      <div class="mt-3 flex justify-end">
+        <button class="rounded-xl bg-sky-600 text-white h-10 px-4" data-close="policiesModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="fixed inset-y-0 right-0 w-full sm:w-[420px] bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-300 z-50 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="text-lg font-semibold">Your Cart</h3>
+      <button id="cartClose" class="rounded-xl border border-slate-300 h-9 w-9 inline-flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto divide-y divide-slate-200"></div>
+    <div class="p-4 border-t border-slate-200 space-y-3">
+      <div class="flex items-center justify-between text-sm">
+        <span>Subtotal</span>
+        <span id="subtotal" class="font-medium">₹0</span>
+      </div>
+      <div class="flex items-center justify-between text-sm">
+        <span>Shipping</span>
+        <span id="shipping" class="font-medium">₹0</span>
+      </div>
+      <div class="flex items-center justify-between text-base font-semibold">
+        <span>Total</span>
+        <span id="total">₹0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="coupon" type="text" placeholder="Coupon code" class="flex-1 h-10 rounded-xl border border-slate-300 px-3" />
+        <button id="applyCoupon" class="h-10 px-4 rounded-xl border border-slate-300">Apply</button>
+      </div>
+      <button id="checkout" class="w-full h-11 rounded-xl bg-sky-600 text-white font-semibold shadow-soft">Checkout on WhatsApp</button>
+      <p class="text-xs text-slate-500">By checking out you agree to our <button id="openPolicies2" class="underline">Policies</button>.</p>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal (collects address) -->
+  <div id="checkoutModal" class="fixed inset-0 hidden items-center justify-center z-50">
+    <div class="absolute inset-0 bg-black/40" data-close="checkoutModal"></div>
+    <form id="checkoutForm" class="relative bg-white rounded-2xl max-w-xl w-[92vw] p-6 shadow-soft space-y-3">
+      <h3 class="text-lg font-semibold">Shipping Details</h3>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <input required name="name" placeholder="Full name" class="h-11 rounded-xl border border-slate-300 px-3">
+        <input required name="phone" placeholder="Phone (WhatsApp)" class="h-11 rounded-xl border border-slate-300 px-3">
+      </div>
+      <input required name="address" placeholder="Address" class="h-11 rounded-xl border border-slate-300 px-3 w-full">
+      <div class="grid sm:grid-cols-3 gap-3">
+        <input required name="city" placeholder="City" class="h-11 rounded-xl border border-slate-300 px-3">
+        <input required name="state" placeholder="State" class="h-11 rounded-xl border border-slate-300 px-3">
+        <input required name="pincode" placeholder="PIN Code" class="h-11 rounded-xl border border-slate-300 px-3">
+      </div>
+      <select name="payment" class="h-11 rounded-xl border border-slate-300 px-3 w-full">
+        <option>UPI</option>
+        <option>COD</option>
+      </select>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" class="h-10 px-4 rounded-xl border border-slate-300" data-close="checkoutModal">Cancel</button>
+        <button type="submit" class="h-10 px-5 rounded-xl bg-sky-600 text-white font-semibold">Continue to WhatsApp</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-slate-200 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-600 text-white font-bold">SD</span>
+          <span class="font-semibold">SwiftDrop</span>
+        </div>
+        <p class="mt-3 text-sm text-slate-600">Your one‑stop shop for trending products. No inventory, no hassle.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-2">Links</h4>
+        <ul class="text-sm space-y-1">
+          <li><a href="#catalog" class="hover:underline">Shop</a></li>
+          <li><button id="openHow2" class="hover:underline">How it works</button></li>
+          <li><button id="openPolicies3" class="hover:underline">Policies</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-2">Contact</h4>
+        <p class="text-sm text-slate-600">WhatsApp: +91‑99999‑99999</p>
+        <p class="text-sm text-slate-600">Email: hello@swiftdrop.store</p>
+      </div>
+    </div>
+    <div class="border-t border-slate-200 py-4 text-center text-xs text-slate-500">© <span id="year"></span> SwiftDrop. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // ====== CONFIG ======
+    // Replace with your WhatsApp number in international format (no + or spaces), e.g., 919876543210
+    const OWNER_WHATSAPP_NUMBER = '919999999999';
+    const CURRENCY = '₹';
+    const FREE_SHIP_THRESHOLD = 2499;
+    const FLAT_SHIP = 99;
+    // Optional coupon codes
+    const COUPONS = {
+      'WELCOME10': 10, // 10% off
+      'FREESHIP': 'FREESHIP'
+    };
+
+    // ====== SAMPLE PRODUCTS (replace with your catalog) ======
+    const products = [
+      { id: 'p1', title: 'Smart LED Strip 5m', price: 1299, tag: 'Home', rating: 4.6, img: 'https://images.unsplash.com/photo-1594387389748-9b8d2b55a5da?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p2', title: 'Portable Blender', price: 1699, tag: 'Home', rating: 4.4, img: 'https://images.unsplash.com/photo-1601042879364-f3947d3f9a3b?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p3', title: 'MagSafe Power Bank 10k', price: 1999, tag: 'Tech', rating: 4.5, img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p4', title: 'TWS Earbuds Pro', price: 1499, tag: 'Tech', rating: 4.2, img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p5', title: 'Insulated Water Bottle', price: 899, tag: 'Fitness', rating: 4.7, img: 'https://images.unsplash.com/photo-1591258370443-79fff4b54d73?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p6', title: 'Yoga Mat Pro 8mm', price: 1399, tag: 'Fitness', rating: 4.5, img: 'https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p7', title: 'Aroma Diffuser', price: 1199, tag: 'Home', rating: 4.3, img: 'https://images.unsplash.com/photo-1637662032793-331dd1bf1604?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'p8', title: 'Adjustable Phone Stand', price: 499, tag: 'Tech', rating: 4.4, img: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop' }
+    ];
+
+    // ====== STATE ======
+    const state = {
+      items: JSON.parse(localStorage.getItem('sd_cart') || '[]'),
+      coupon: null,
+      filter: 'All',
+      query: '',
+      sort: 'popular',
+    };
+
+    const formatINR = (n) => CURRENCY + n.toLocaleString('en-IN');
+
+    function saveCart() { localStorage.setItem('sd_cart', JSON.stringify(state.items)); }
+
+    function addToCart(id) {
+      const existing = state.items.find(i => i.id === id);
+      if (existing) existing.qty += 1; else {
+        const p = products.find(p => p.id === id);
+        state.items.push({ id, title: p.title, price: p.price, img: p.img, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+      document.getElementById('cartOpen').click();
+    }
+
+    function removeItem(id) { state.items = state.items.filter(i => i.id !== id); saveCart(); renderCart(); }
+
+    function changeQty(id, delta) {
+      const it = state.items.find(i => i.id === id);
+      if (!it) return;
+      it.qty += delta;
+      if (it.qty <= 0) removeItem(id);
+      saveCart(); renderCart();
+    }
+
+    function cartTotals() {
+      const subtotal = state.items.reduce((s,i)=> s + i.price * i.qty, 0);
+      const shipping = subtotal >= FREE_SHIP_THRESHOLD || subtotal === 0 || state.coupon === 'FREESHIP' ? 0 : FLAT_SHIP;
+      let discount = 0;
+      if (typeof state.coupon === 'number') discount = Math.round(subtotal * (state.coupon/100));
+      const total = Math.max(subtotal - discount + shipping, 0);
+      return { subtotal, shipping, discount, total };
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      const q = state.query.toLowerCase();
+      const filtered = products.filter(p =>
+        (state.filter==='All' || p.tag===state.filter) &&
+        (p.title.toLowerCase().includes(q))
+      );
+      const sorted = [...filtered].sort((a,b)=>{
+        if (state.sort==='price-asc') return a.price-b.price;
+        if (state.sort==='price-desc') return b.price-a.price;
+        if (state.sort==='new') return b.id.localeCompare(a.id);
+        return b.rating - a.rating; // popular
+      });
+      grid.innerHTML = sorted.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-soft hover:shadow-lg transition-shadow">
+          <div class="aspect-square overflow-hidden">
+            <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover"/>
+          </div>
+          <div class="p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium px-2 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">${p.tag}</span>
+              <span class="text-sm text-slate-500">★ ${p.rating}</span>
+            </div>
+            <h3 class="font-semibold leading-snug line-clamp-2">${p.title}</h3>
+            <div class="flex items-center justify-between">
+              <span class="text-lg font-bold">${formatINR(p.price)}</span>
+              <button class="h-10 px-4 rounded-xl bg-slate-900 text-white" onclick="addToCart('${p.id}')">Add</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCart() {
+      document.getElementById('cartCount').textContent = state.items.reduce((s,i)=>s+i.qty,0);
+      const list = document.getElementById('cartItems');
+      if (state.items.length === 0) {
+        list.innerHTML = `<div class='p-6 text-sm text-slate-600'>Your cart is empty.</div>`;
+      } else {
+        list.innerHTML = state.items.map(i => `
+          <div class="p-4 flex gap-3">
+            <img src="${i.img}" alt="${i.title}" class="h-16 w-16 rounded-xl object-cover border border-slate-200"/>
+            <div class="flex-1">
+              <div class="font-medium">${i.title}</div>
+              <div class="text-sm text-slate-500">${formatINR(i.price)}</div>
+              <div class="mt-2 inline-flex items-center gap-2">
+                <button class="h-7 w-7 rounded-lg border" onclick="changeQty('${i.id}', -1)">−</button>
+                <span>${i.qty}</span>
+                <button class="h-7 w-7 rounded-lg border" onclick="changeQty('${i.id}', 1)">+</button>
+                <button class="ml-3 text-sm text-rose-600" onclick="removeItem('${i.id}')">Remove</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      const { subtotal, shipping, discount, total } = cartTotals();
+      document.getElementById('subtotal').textContent = formatINR(subtotal);
+      document.getElementById('shipping').textContent = formatINR(shipping);
+      document.getElementById('total').textContent = formatINR(total);
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('coupon').value.trim().toUpperCase();
+      if (!code) return;
+      if (COUPONS[code] !== undefined) {
+        state.coupon = COUPONS[code];
+        renderCart();
+        alert('Coupon applied');
+      } else {
+        alert('Invalid coupon');
+      }
+    }
+
+    function openDrawer(open) {
+      const el = document.getElementById('cartDrawer');
+      el.style.transform = open ? 'translateX(0)' : 'translateX(100%)';
+    }
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (show) el.classList.remove('hidden'); else el.classList.add('hidden');
+      if (show) el.classList.add('flex'); else el.classList.remove('flex');
+    }
+
+    function makeWhatsAppLink(orderText) {
+      const encoded = encodeURIComponent(orderText);
+      return `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encoded}`;
+    }
+
+    function handleCheckoutForm(e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      const { subtotal, shipping, discount, total } = cartTotals();
+      if (state.items.length === 0) { alert('Your cart is empty.'); return; }
+      const lines = [
+        `🛒 *New Order — SwiftDrop*`,
+        '',
+        ...state.items.map(i => `• ${i.title} × ${i.qty} — ${formatINR(i.price*i.qty)}`),
+        '',
+        `Subtotal: ${formatINR(subtotal)}`,
+        discount?`Discount: -${formatINR(discount)}`:null,
+        `Shipping: ${formatINR(shipping)}`,
+        `Total: *${formatINR(total)}*`,
+        '',
+        `👤 *Customer*`,
+        `${data.name} — ${data.phone}`,
+        `${data.address}, ${data.city}, ${data.state} - ${data.pincode}`,
+        `Payment: ${data.payment}`,
+      ].filter(Boolean).join('\n');
+
+      const link = makeWhatsAppLink(lines);
+      // redirect
+      window.location.href = link;
+      toggleModal('checkoutModal', false);
+    }
+
+    // ====== INIT & EVENTS ======
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+      renderGrid();
+      renderCart();
+
+      // Search (desktop and mobile)
+      const search = document.getElementById('search');
+      const searchM = document.getElementById('searchMobile');
+      function updateQuery(val){ state.query = val; renderGrid(); }
+      if (search) search.addEventListener('input', (e)=> updateQuery(e.target.value));
+      if (searchM) searchM.addEventListener('input', (e)=> updateQuery(e.target.value));
+
+      // Sorting
+      document.getElementById('sort').addEventListener('change', (e)=> { state.sort = e.target.value; renderGrid(); });
+
+      // Filters
+      document.getElementById('filterAll').addEventListener('click', ()=> { state.filter='All'; renderGrid(); });
+      document.getElementById('filterHome').addEventListener('click', ()=> { state.filter='Home'; renderGrid(); });
+      document.getElementById('filterTech').addEventListener('click', ()=> { state.filter='Tech'; renderGrid(); });
+      document.getElementById('filterFitness').addEventListener('click', ()=> { state.filter='Fitness'; renderGrid(); });
+
+      // Cart open/close
+      document.getElementById('cartOpen').addEventListener('click', ()=> openDrawer(true));
+      document.getElementById('cartClose').addEventListener('click', ()=> openDrawer(false));
+
+      // Coupon
+      document.getElementById('applyCoupon').addEventListener('click', applyCoupon);
+
+      // Checkout
+      document.getElementById('checkout').addEventListener('click', ()=> toggleModal('checkoutModal', true));
+      document.getElementById('checkoutForm').addEventListener('submit', handleCheckoutForm);
+
+      // Modals open
+      document.getElementById('openHow').addEventListener('click', ()=> toggleModal('howModal', true));
+      document.getElementById('openHow2').addEventListener('click', ()=> toggleModal('howModal', true));
+      document.getElementById('openPolicies').addEventListener('click', ()=> toggleModal('policiesModal', true));
+      document.getElementById('openPolicies2').addEventListener('click', ()=> toggleModal('policiesModal', true));
+      document.getElementById('openPolicies3').addEventListener('click', ()=> toggleModal('policiesModal', true));
+
+      // Modal close handlers (overlay + buttons)
+      document.body.addEventListener('click', (e)=>{
+        const closeId = e.target.getAttribute('data-close');
+        if (closeId) toggleModal(closeId, false);
+      });
+    });
+  </script>
+</body>
+</html>
